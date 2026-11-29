@@ -1,6 +1,6 @@
 import { brand } from "@brand";
 
-export const legalUpdated = "November 25, 2026";
+export const legalUpdated = "November 28, 2026";
 
 export const disclosures = [
   {

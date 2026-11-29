@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { brand } from "@brand";
 import { ASSET_CATEGORIES, PRICE_RANGES, PROPERTY_TYPES, STATES } from "@/lib/constants";
 import { submitBuyer } from "@/lib/actions";
+import { SMS_CONSENT_TEXT } from "@/lib/sms-consent";
 import { checked, idleState, valueOf } from "@/lib/form-state";
 import { Field, FormAlert } from "./fields";
 import { SpamFieldsClient } from "./SpamFields";
@@ -186,7 +187,45 @@ export function BuyerForm() {
         ) : null}
       </fieldset>
 
-      <div className={`mt-8 rounded-2xl border p-4 ${state.fieldErrors.tcpa ? "border-danger bg-[#fdf2f2]" : "border-sand bg-cream"}`}>
+      <fieldset className={`mt-8 rounded-2xl border p-4 ${state.fieldErrors.sms_phone ? "border-danger bg-[#fdf2f2]" : "border-sand bg-paper"}`} id="sms">
+        <legend className="px-1 font-serif text-2xl">
+          Text alerts <span className="text-sm font-sans text-moss">(optional)</span>
+        </legend>
+        <p className="text-sm leading-relaxed text-moss">Want new deals by text? Check the box below. You can still join the list without it.</p>
+        <div className="mt-4">
+          <Field
+            label="Mobile number for texts"
+            name="sms_phone"
+            error={state.fieldErrors.sms_phone}
+            hint="Leave blank to use the phone number above."
+          >
+            <input name="sms_phone" type="tel" autoComplete="tel" inputMode="tel" defaultValue={valueOf(state, "sms_phone")} maxLength={30} />
+          </Field>
+        </div>
+        <label htmlFor="sms_opt_in" className="mt-4 flex gap-3 text-sm leading-relaxed text-ink">
+          <input
+            id="sms_opt_in"
+            name="sms_opt_in"
+            type="checkbox"
+            value="yes"
+            defaultChecked={checked(state, "sms_opt_in", "yes")}
+            className="mt-1 h-5 w-5 shrink-0 accent-pine"
+          />
+          <span>
+            {SMS_CONSENT_TEXT} See our{" "}
+            <Link href="/privacy#sms" className="underline">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms#sms" className="underline">
+              SMS Terms
+            </Link>
+            .
+          </span>
+        </label>
+      </fieldset>
+
+      <div className={`mt-6 rounded-2xl border p-4 ${state.fieldErrors.tcpa ? "border-danger bg-[#fdf2f2]" : "border-sand bg-cream"}`}>
         <label htmlFor="tcpa" className="flex gap-3 text-sm leading-relaxed text-ink">
           <input
             id="tcpa"
@@ -200,7 +239,7 @@ export function BuyerForm() {
             required
           />
           <span>
-            I agree that {brand.name} may call and text me at the phone number I provided, including with an automatic telephone dialing system or a prerecorded or artificial voice, about buyer opportunities and related property services. Message and data rates may apply. Message frequency varies. Reply STOP to opt out of texts and HELP for help. Consent is not a condition of any purchase, sale, or offer. See the{" "}
+            I agree that {brand.name} may contact me by email and by phone call at the contact details I provided about buyer opportunities that match my buy box. Text messages are sent only if I check the separate text-alert box above. See the{" "}
             <Link href="/privacy" className="underline">
               Privacy Policy
             </Link>{" "}

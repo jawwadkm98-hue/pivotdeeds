@@ -49,8 +49,22 @@ export default async function TermsPage() {
 
       <h2>Calls and texts</h2>
       <p>
-        The seller and buyer forms require a checkbox. By checking it, you consent to calls and texts at the number you provided, including calls and texts made with an automatic telephone dialing system or a prerecorded or artificial voice, about your inquiry and related services. Message and data rates may apply. Message frequency varies. Reply STOP to opt out of texts and HELP for help. Consent is not a condition of any purchase, sale, or offer. The contact form only authorizes a reply about that message.
+        The seller form requires a checkbox. By checking it, you consent to calls and texts at the number you provided, including calls and texts made with an automatic telephone dialing system or a prerecorded or artificial voice, about your inquiry and related services. Message and data rates may apply. Message frequency varies. Reply STOP to opt out of texts and HELP for help. Consent is not a condition of any purchase, sale, or offer. The buyer form&apos;s required checkbox covers email and phone calls about buyer opportunities only; texts to buyers are covered by the separate, optional text-alert consent described below. The contact form only authorizes a reply about that message.
       </p>
+
+      <h2 id="sms">SMS Terms (buyer text alerts)</h2>
+      <p>
+        {brand.name} offers an optional text-message program for cash buyers. You join it only by checking the separate, unchecked-by-default text-alert box on the buyers form and giving a mobile number. Checking that box is not required to join the buyers list and is not a condition of any purchase.
+      </p>
+      <ul>
+        <li>Program: deal alerts about properties that may fit the buy box you described, and related follow-up from {brand.name}.</li>
+        <li>Message frequency varies. Message and data rates may apply.</li>
+        <li>Reply STOP to any message to opt out. We will confirm the opt-out and stop sending program texts to that number. You can also opt out by emailing us at the address on the Contact page.</li>
+        <li>Reply HELP for help, or contact us through the Contact page.</li>
+        <li>Carriers are not liable for delayed or undelivered messages.</li>
+        <li>We keep a record of your consent (the date and time, the number, the IP address and browser, and the exact consent wording) and of any opt-out.</li>
+        <li>See the <a href="/privacy#sms">Privacy Policy</a> for how mobile numbers and opt-in data are handled. We do not share them with third parties for their marketing.</li>
+      </ul>
 
       <h2>Your submissions</h2>
       <p>

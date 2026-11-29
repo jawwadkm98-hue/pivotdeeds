@@ -1,6 +1,6 @@
 import { isAuthed } from "@/lib/auth";
 import { inquiriesCsv } from "@/lib/inventory";
-import { buyersCsv, messagesCsv, sellersCsv } from "@/lib/leads";
+import { buyersCsv, messagesCsv, sellersCsv, textListCsv } from "@/lib/leads";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,7 @@ const files = {
   buyers: buyersCsv,
   messages: messagesCsv,
   inquiries: inquiriesCsv,
+  texts: textListCsv,
 } as const;
 
 export async function GET(request: Request) {
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   if (!(await isAuthed())) return new Response("Unauthorized", { status: 401 });
 
   const type = new URL(request.url).searchParams.get("type");
-  if (type !== "sellers" && type !== "buyers" && type !== "messages" && type !== "inquiries") {
+  if (type !== "sellers" && type !== "buyers" && type !== "messages" && type !== "inquiries" && type !== "texts") {
     return new Response("Unknown export", { status: 400 });
   }
 
