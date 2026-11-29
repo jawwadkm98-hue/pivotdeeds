@@ -10,6 +10,7 @@ import {
   type ArvDeal,
   type ArvSubject,
 } from "@/lib/arv";
+import { AddressAutocomplete } from "./AddressAutocomplete";
 
 export type ArvListingChoice = {
   id: number;
@@ -50,6 +51,8 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
   const [saved, setSaved] = useState<SavedSummary[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [propertyId, setPropertyId] = useState<string | undefined>(undefined);
+  const [vendorEstimate, setVendorEstimate] = useState<number | null>(null);
 
   const math = useMemo(() => calculateArv(subject, comps, deal), [subject, comps, deal]);
 
@@ -72,6 +75,8 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
       baths: listing.baths,
     });
     if (!title.trim()) setTitle(listing.title);
+    setPropertyId(undefined);
+    setVendorEstimate(null);
   }
 
   async function refreshList() {
@@ -100,6 +105,8 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
       setSubject(calc.subject);
       setDeal({ ...calc.deal, arvPercent: calc.deal.arvPercent ?? 70 });
       setComps(calc.comps.length ? calc.comps : [blankComp()]);
+      setPropertyId(undefined);
+      setVendorEstimate(null);
     } finally {
       setBusy(false);
     }
@@ -146,12 +153,61 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
     }
   }
 
+
+  async function findComps() {
+    if (!subject.address.trim()) {
+      setMessage("Enter a subject address first.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/arv/comps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ address: subject.address, propertyId }),
+      });
+      const body = (await response.json().catch(() => null)) as
+        | {
+            error?: string;
+            notice?: string;
+            subject?: ArvSubject;
+            comps?: ArvComp[];
+            vendorEstimate?: number | null;
+          }
+        | null;
+      if (!response.ok || !body || body.error) {
+        setMessage(body?.error || "Comparable sales could not be loaded.");
+        return;
+      }
+      if (body.subject) {
+        setSubject({
+          address: body.subject.address || subject.address,
+          sqft: body.subject.sqft ?? subject.sqft,
+          beds: body.subject.beds ?? subject.beds,
+          baths: body.subject.baths ?? subject.baths,
+        });
+      }
+      setVendorEstimate(body.vendorEstimate ?? null);
+      if (body.comps && body.comps.length > 0) {
+        setComps(body.comps);
+        setMessage(body.notice || `Filled ${body.comps.length} comparable sale${body.comps.length === 1 ? "" : "s"} from DealMachine. You can edit or remove them.`);
+      } else {
+        setMessage(body.notice || "No comps found. You can enter comparable sales by hand.");
+      }
+    } catch {
+      setMessage("Comparable sales could not be loaded.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
       <p className="kicker">Admin only</p>
       <h1 className="mt-2 font-serif text-4xl font-medium">ARV calculator</h1>
       <p className="mt-2 max-w-2xl text-sm text-moss">
-        Comparable sales stay on this screen. The offer math updates as you type. Nothing here is shown on the public site.
+        Type an address, then find recent sold comps. The offer math updates as you type. Nothing here is shown on the public site.
       </p>
 
       <section className="mt-6 rounded-3xl border border-sand bg-paper p-4 sm:p-5">
@@ -213,7 +269,18 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
             <h2 className="font-serif text-2xl">Subject property</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Field label="Address">
-                <input className="control" value={subject.address} onChange={(event) => setSubject({ ...subject, address: event.target.value })} />
+                <AddressAutocomplete
+                  className="control"
+                  value={subject.address}
+                  onChange={(address) => {
+                    setSubject({ ...subject, address });
+                    setPropertyId(undefined);
+                  }}
+                  onSelect={(suggestion) => {
+                    setSubject({ ...subject, address: suggestion.label });
+                    setPropertyId(suggestion.propertyId);
+                  }}
+                />
               </Field>
               <Field label="Square feet">
                 <input className="control" inputMode="numeric" value={subject.sqft ?? ""} onChange={(event) => setSubject({ ...subject, sqft: numberValue(event.target.value) })} />
@@ -224,6 +291,11 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
               <Field label="Baths">
                 <input className="control" inputMode="decimal" value={subject.baths ?? ""} onChange={(event) => setSubject({ ...subject, baths: numberValue(event.target.value) })} />
               </Field>
+            </div>
+            <div className="mt-4">
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => findComps()}>
+                {busy ? "Finding comps…" : "Find comps and ARV"}
+              </button>
             </div>
           </section>
 
@@ -245,7 +317,12 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label="Address">
-                      <input className="control" value={comp.address} onChange={(event) => updateComp(index, { address: event.target.value })} />
+                      <AddressAutocomplete
+                        className="control"
+                        value={comp.address}
+                        onChange={(address) => updateComp(index, { address })}
+                        onSelect={(suggestion) => updateComp(index, { address: suggestion.label })}
+                      />
                     </Field>
                     <Field label="Sale date">
                       <input className="control" type="date" value={comp.saleDate} onChange={(event) => updateComp(index, { saleDate: event.target.value })} />
@@ -296,12 +373,15 @@ export function ArvCalculator({ listings }: { listings: ArvListingChoice[] }) {
             <div className="flex justify-between gap-3"><dt className="text-moss">Median $/sqft</dt><dd>{formatRate(math.medianPerSqft)}</dd></div>
             <div className="flex justify-between gap-3"><dt>ARV</dt><dd className="font-semibold text-brass">{formatDollars(math.arv)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-moss">Median ARV</dt><dd>{formatDollars(math.medianArv)}</dd></div>
+            {vendorEstimate != null ? (
+              <div className="flex justify-between gap-3"><dt className="text-moss">DealMachine estimate</dt><dd>{formatDollars(vendorEstimate)}</dd></div>
+            ) : null}
             <div className="flex justify-between gap-3"><dt className="text-moss">Investor buy price</dt><dd>{formatDollars(math.investorBuyPrice)}</dd></div>
             <div className="flex justify-between gap-3 border-t border-sand pt-3"><dt>Max allowable offer</dt><dd className="font-semibold">{formatDollars(math.maxAllowableOffer)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-moss">Estimated buyer profit</dt><dd>{formatDollars(math.buyerProfit)}</dd></div>
           </dl>
           <p className="mt-4 text-xs leading-relaxed text-moss">
-            ARV is subject square feet times the average adjusted price per square foot. The offer uses that ARV. Investor buy price is ARV times the percentage, minus repairs. Max allowable offer subtracts the assignment fee. Buyer profit is ARV minus that buy price and repairs.
+            ARV is subject square feet times the average adjusted price per square foot from the comps on this screen. The DealMachine estimate is their value, not the ARV. Investor buy price is ARV times the percentage, minus repairs. Max allowable offer subtracts the assignment fee.
           </p>
         </aside>
       </div>

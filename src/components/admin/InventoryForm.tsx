@@ -5,6 +5,7 @@ import { saveInventory } from "@/lib/admin-actions";
 import { LISTING_STATUSES, LISTING_TYPES, STATES } from "@/lib/constants";
 import type { Listing } from "@/lib/inventory";
 import { Field } from "../fields";
+import { AddressAutocomplete } from "./AddressAutocomplete";
 
 const idle = { status: "idle", message: "", fieldErrors: {} as Record<string, string> };
 
@@ -16,6 +17,7 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
   const [removed, setRemoved] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   function addFiles(list: FileList | File[]) {
     const next = [...files, ...Array.from(list)].slice(0, 12);
@@ -42,7 +44,7 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
   const visible = order.filter((name) => !removed.includes(name));
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="space-y-4">
       {state.status === "error" ? (
         <p role="alert" className="rounded-2xl border border-danger/40 bg-paper p-4 text-sm text-danger">
           {state.message}
@@ -81,7 +83,18 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
           </select>
         </Field>
         <Field label="Street address" name="address" error={state.fieldErrors.address} className="sm:col-span-2">
-          <input name="address" defaultValue={listing?.address ?? ""} />
+          <AddressAutocomplete
+            name="address"
+            defaultValue={listing?.address ?? ""}
+            onSelect={(suggestion) => {
+              const form = formRef.current;
+              if (!form) return;
+              const city = form.elements.namedItem("city");
+              const state = form.elements.namedItem("state");
+              if (city instanceof HTMLInputElement && suggestion.city) city.value = suggestion.city;
+              if (state instanceof HTMLSelectElement && suggestion.state) state.value = suggestion.state;
+            }}
+          />
         </Field>
         <Field label="Asking price" name="asking_price" error={state.fieldErrors.asking_price}>
           <input name="asking_price" inputMode="numeric" defaultValue={listing?.asking_price ?? ""} />
