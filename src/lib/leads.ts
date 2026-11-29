@@ -3,6 +3,7 @@ import path from "node:path";
 import { toCsv } from "./csv";
 import { getPhotoBucket, getSql, isCloudflareWorker } from "./db";
 import { likeQuery } from "./format";
+import { SMS_CONSENT_TEXT, SMS_CONSENT_VERSION } from "./sms-consent";
 import type { BuyerInput, ContactInput, SellerInput } from "./validate";
 
 export type RequestMeta = { ip: string; userAgent: string };
@@ -56,6 +57,14 @@ export type BuyerSignup = {
   user_agent: string | null;
   status: string;
   notes: string | null;
+  sms_opt_in: number;
+  sms_phone: string | null;
+  sms_consent_at: string | null;
+  sms_consent_ip: string | null;
+  sms_consent_user_agent: string | null;
+  sms_consent_text: string | null;
+  sms_consent_version: string | null;
+  sms_opt_out_at: string | null;
 };
 
 export type ContactMessage = {
@@ -128,6 +137,11 @@ const BUYER_HEADERS = [
   "user_agent",
   "status",
   "notes",
+  "sms_opt_in",
+  "sms_phone",
+  "sms_consent_at",
+  "sms_consent_version",
+  "sms_opt_out_at",
 ] as const;
 
 const MESSAGE_HEADERS = ["id", "created_at", "name", "email", "phone", "message", "consent", "ip", "user_agent", "status", "notes"] as const;
@@ -236,13 +250,17 @@ export async function readSellerPhoto(filename: string): Promise<{ body: Uint8Ar
 
 export async function insertBuyer(input: BuyerInput, meta: RequestMeta): Promise<number> {
   const sql = await getSql();
+  const now = nowIso();
+  const sms = input.smsOptIn && Boolean(input.smsPhone);
   const result = await sql.run(
     `INSERT INTO buyer_signups (
         created_at, name, phone, email, company, categories, markets, property_types,
-        price_range, buy_box, proof_of_funds, tcpa_consent, ip, user_agent
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+        price_range, buy_box, proof_of_funds, tcpa_consent, ip, user_agent,
+        sms_opt_in, sms_phone, sms_consent_at, sms_consent_ip, sms_consent_user_agent,
+        sms_consent_text, sms_consent_version
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      nowIso(),
+      now,
       input.name,
       input.phone,
       input.email,
@@ -255,6 +273,13 @@ export async function insertBuyer(input: BuyerInput, meta: RequestMeta): Promise
       input.proofOfFunds,
       meta.ip,
       meta.userAgent,
+      sms ? 1 : 0,
+      sms ? input.smsPhone : null,
+      sms ? now : null,
+      sms ? meta.ip : null,
+      sms ? meta.userAgent : null,
+      sms ? SMS_CONSENT_TEXT : null,
+      sms ? SMS_CONSENT_VERSION : null,
     ],
   );
   return Number(result.lastInsertRowid);
@@ -421,4 +446,119 @@ export async function leadRows(kind: LeadKind, query: string, page: number, stat
       detail: "city" in row ? `${row.city}, ${row.state}` : "message" in row ? row.message.slice(0, 80) : row.markets,
     })),
   };
+}
+
+/* ---------- SMS text list ---------- */
+
+export type TextListRow = Pick<
+  BuyerSignup,
+  | "id"
+  | "created_at"
+  | "name"
+  | "email"
+  | "company"
+  | "markets"
+  | "property_types"
+  | "price_range"
+  | "buy_box"
+  | "sms_phone"
+  | "sms_consent_at"
+  | "sms_consent_ip"
+  | "sms_consent_version"
+  | "sms_opt_out_at"
+>;
+
+const TEXT_LIST_HEADERS = [
+  "id",
+  "name",
+  "sms_phone",
+  "sms_phone_digits",
+  "email",
+  "company",
+  "markets",
+  "property_types",
+  "price_range",
+  "buy_box",
+  "sms_consent_at",
+  "sms_consent_ip",
+  "sms_consent_user_agent",
+  "sms_consent_version",
+  "sms_consent_text",
+] as const;
+
+const textSearch = `(
+  ? = ''
+  OR name LIKE '%' || ? || '%'
+  OR email LIKE '%' || ? || '%'
+  OR sms_phone LIKE '%' || ? || '%'
+  OR markets LIKE '%' || ? || '%'
+  OR buy_box LIKE '%' || ? || '%'
+  OR (? <> '' AND sms_phone LIKE '%' || ? || '%')
+)`;
+
+/** Active text list = opted in and not opted out. `view` "opted_out" lists numbers that opted out instead. */
+export async function searchTextList(query: string, page: number, view: "active" | "opted_out" = "active", pageSize = 50): Promise<LeadPage<TextListRow>> {
+  const sql = await getSql();
+  const q = likeQuery(query);
+  const optClause = view === "active" ? "sms_opt_out_at IS NULL" : "sms_opt_out_at IS NOT NULL";
+  const where = `WHERE sms_opt_in = 1 AND sms_phone IS NOT NULL AND ${optClause} AND ${textSearch}`;
+  const digits = q.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  const params = [...Array.from({ length: 6 }, () => q), digits.length >= 3 ? digits : "", digits.length >= 3 ? digits : ""];
+  const total = (await sql.get<{ n: number }>(`SELECT COUNT(*) AS n FROM buyer_signups ${where}`, params))?.n ?? 0;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(page, 1), total === 0 ? 1 : pages);
+  const rows = await sql.all<TextListRow>(
+    `SELECT id, created_at, name, email, company, markets, property_types, price_range, buy_box,
+            sms_phone, sms_consent_at, sms_consent_ip, sms_consent_version, sms_opt_out_at
+       FROM buyer_signups ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
+    [...params, pageSize, (safePage - 1) * pageSize],
+  );
+  return { rows, total, page: safePage, pages: total === 0 ? 1 : pages };
+}
+
+export async function textListCounts(): Promise<{ active: number; optedOut: number }> {
+  const sql = await getSql();
+  const active = (await sql.get<{ n: number }>("SELECT COUNT(*) AS n FROM buyer_signups WHERE sms_opt_in = 1 AND sms_phone IS NOT NULL AND sms_opt_out_at IS NULL"))?.n ?? 0;
+  const optedOut = (await sql.get<{ n: number }>("SELECT COUNT(*) AS n FROM buyer_signups WHERE sms_opt_in = 1 AND sms_phone IS NOT NULL AND sms_opt_out_at IS NOT NULL"))?.n ?? 0;
+  return { active: Number(active), optedOut: Number(optedOut) };
+}
+
+/**
+ * CSV of the active text list only. A number that has opted out on ANY signup row is
+ * excluded everywhere, so a STOP is never undone by an older or newer duplicate signup.
+ */
+export async function textListCsv(): Promise<string> {
+  const sql = await getSql();
+  const rows = await sql.all<BuyerSignup>(
+    `SELECT * FROM buyer_signups b
+      WHERE b.sms_opt_in = 1 AND b.sms_phone IS NOT NULL AND b.sms_opt_out_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM buyer_signups o
+           WHERE o.sms_phone = b.sms_phone AND o.sms_opt_out_at IS NOT NULL AND o.sms_opt_out_at >= COALESCE(b.sms_consent_at, '')
+        )
+      ORDER BY b.id DESC`,
+  );
+  // sms_phone is E.164; spreadsheet formula protection prefixes a leading "+" with an apostrophe,
+  // so sms_phone_digits (11 digits, no "+") is the column to paste into a texting tool later.
+  return toCsv(
+    TEXT_LIST_HEADERS,
+    rows.map((row) => TEXT_LIST_HEADERS.map((key) => (key === "sms_phone_digits" ? (row.sms_phone ?? "").replace(/\D/g, "") : row[key]))),
+  );
+}
+
+/** Marks one signup's text consent as revoked. Returns true when a row changed. */
+export async function optOutSignup(id: number, at = nowIso()): Promise<boolean> {
+  const sql = await getSql();
+  const row = await sql.get<{ sms_phone: string | null }>("SELECT sms_phone FROM buyer_signups WHERE id = ? AND sms_opt_in = 1", [id]);
+  if (!row?.sms_phone) return false;
+  await optOutPhone(row.sms_phone, at);
+  return true;
+}
+
+/** Marks every opted-in signup for this E.164 number as opted out. Returns how many rows changed. */
+export async function optOutPhone(e164: string, at = nowIso()): Promise<number> {
+  const sql = await getSql();
+  const before = (await sql.get<{ n: number }>("SELECT COUNT(*) AS n FROM buyer_signups WHERE sms_phone = ? AND sms_opt_in = 1 AND sms_opt_out_at IS NULL", [e164]))?.n ?? 0;
+  await sql.run("UPDATE buyer_signups SET sms_opt_out_at = ? WHERE sms_phone = ? AND sms_opt_in = 1 AND sms_opt_out_at IS NULL", [at, e164]);
+  return Number(before);
 }

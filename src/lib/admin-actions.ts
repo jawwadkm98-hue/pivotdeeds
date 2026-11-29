@@ -16,7 +16,8 @@ import {
   setListingPhotos,
   updateInquiry,
 } from "./inventory";
-import { deleteLead, updateLead, type LeadKind } from "./leads";
+import { deleteLead, optOutPhone, optOutSignup, updateLead, type LeadKind } from "./leads";
+import { toE164 } from "./sms-consent";
 import { saveSiteContact } from "./settings";
 import { PHOTO_TYPES, parseListing, parsePipeline, parseSettings, photoError } from "./validate";
 
@@ -122,4 +123,23 @@ export async function saveSettings(_prev: { status: string; message: string; fie
   if (!parsed.ok) return { status: "error" as const, message: "Please fix the highlighted fields.", fieldErrors: parsed.fieldErrors };
   await saveSiteContact(parsed.data.email, parsed.data.phone);
   redirect("/admin/settings?saved=1");
+}
+
+/** Text list: mark one signup's number as opted out (also applies to every other signup with that number). */
+export async function optOutTextRow(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const back = formData.get("back") === "buyer" ? `/admin/buyers/${id}?saved=1` : "/admin/text-list?optedout=1";
+  if (Number.isInteger(id) && id > 0) await optOutSignup(id);
+  redirect(back);
+}
+
+/** Text list: opt out a number someone texted STOP from, or asked by phone or email to stop. */
+export async function optOutTextNumber(_prev: { status: string; message: string }, formData: FormData): Promise<{ status: string; message: string }> {
+  await requireAdmin();
+  const e164 = toE164(String(formData.get("phone") ?? ""));
+  if (!e164) return { status: "error", message: "Enter a valid 10-digit U.S. phone number." };
+  const changed = await optOutPhone(e164);
+  if (changed === 0) return { status: "error", message: `No active text opt-in found for ${e164}. Nothing changed.` };
+  return { status: "success", message: `${e164} is opted out (${changed} signup${changed === 1 ? "" : "s"}). It will not appear in the text list or the export.` };
 }

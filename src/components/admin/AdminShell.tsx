@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/arv", label: "ARV Calculator" },
   { href: "/admin/sellers", label: "Seller leads" },
   { href: "/admin/buyers", label: "Cash buyers" },
+  { href: "/admin/text-list", label: "Text list" },
   { href: "/admin/messages", label: "Messages" },
   { href: "/admin/inquiries", label: "Inquiries" },
   { href: "/admin/files", label: "Files" },

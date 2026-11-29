@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { RecordEditor } from "@/components/admin/RecordEditor";
-import { queryValue } from "@/lib/format";
+import { formatTimestamp, queryValue } from "@/lib/format";
 import { getInquiry, photoList } from "@/lib/inventory";
 import { getBuyer, getMessage, getSeller } from "@/lib/leads";
+import { displayE164 } from "@/lib/sms-consent";
+import { ConfirmForm } from "@/components/admin/ConfirmForm";
+import { optOutTextRow } from "@/lib/admin-actions";
 
 function text(value: string | number | null | undefined): string {
   return value == null || value === "" ? "" : String(value);
@@ -102,7 +105,23 @@ export default async function RecordPage({
           { label: "Price range", value: row.price_range },
           { label: "Buy box", value: row.buy_box },
           { label: "Proof of funds", value: row.proof_of_funds },
+          {
+            label: "Text alerts",
+            value: !row.sms_opt_in
+              ? "Not opted in"
+              : row.sms_opt_out_at
+                ? `Opted out ${formatTimestamp(row.sms_opt_out_at)} (${displayE164(row.sms_phone)})`
+                : `Opted in ${row.sms_consent_at ? formatTimestamp(row.sms_consent_at) : ""} · ${displayE164(row.sms_phone)} · ${row.sms_consent_version ?? ""}`,
+          },
         ]}
+        extra={
+          row.sms_opt_in && !row.sms_opt_out_at ? (
+            <ConfirmForm action={optOutTextRow} message="Mark this number as opted out of texts? It will be removed from the text list." label="Mark text opt-out" className="mt-4">
+              <input type="hidden" name="id" value={row.id} />
+              <input type="hidden" name="back" value="buyer" />
+            </ConfirmForm>
+          ) : null
+        }
       />
     );
   }

@@ -16,6 +16,7 @@ import {
   isAssetCategory,
   type AssetCategoryId,
 } from "./constants";
+import { toE164 } from "./sms-consent";
 
 export type FieldErrors = Record<string, string>;
 
@@ -52,6 +53,9 @@ export type BuyerInput = {
   priceRange: string;
   buyBox: string;
   proofOfFunds: "yes" | "no";
+  /** Separate, optional SMS consent. smsPhone is E.164 and only set when smsOptIn is true. */
+  smsOptIn: boolean;
+  smsPhone: string | null;
 };
 
 export const MAX_PHOTOS = 3;
@@ -283,10 +287,22 @@ export function parseBuyer(formData: FormData): ParseResult<BuyerInput> {
   const buyBox = cleanBlock(formData.get("buy_box"), 4000);
   const proof = cleanLine(formData.get("proof_of_funds"), 3).toLowerCase();
   const tcpa = formData.get("tcpa");
+  const smsOptIn = formData.get("sms_opt_in") === "yes";
+  const smsPhoneRaw = cleanLine(formData.get("sms_phone"), 30);
 
   requireName(errors, name);
   if (!phone) add(errors, "phone", "Enter a valid 10-digit U.S. phone number.");
   requireEmail(errors, email);
+
+  let smsPhone: string | null = null;
+  if (smsOptIn) {
+    smsPhone = toE164(smsPhoneRaw || phone || "");
+    if (!smsPhone) {
+      add(errors, "sms_phone", "Enter a valid 10-digit U.S. mobile number for texts, or uncheck the text box.");
+    }
+  } else if (smsPhoneRaw && !toE164(smsPhoneRaw)) {
+    add(errors, "sms_phone", "Enter a valid 10-digit U.S. mobile number, or leave this blank.");
+  }
 
   let company: string | null = null;
   if (companyRaw) {
@@ -348,7 +364,7 @@ export function parseBuyer(formData: FormData): ParseResult<BuyerInput> {
     add(errors, "proof_of_funds", "Tell us whether proof of funds is available.");
   }
   if (tcpa !== "yes") {
-    add(errors, "tcpa", "Check the box to consent to calls and texts. It is required to submit this form.");
+    add(errors, "tcpa", "Check the box to agree to be contacted about buyer opportunities. It is required to join the list.");
   }
 
   if (Object.keys(errors).length || !phone || !proofOfFunds) return { ok: false, fieldErrors: errors };
@@ -366,6 +382,8 @@ export function parseBuyer(formData: FormData): ParseResult<BuyerInput> {
       priceRange,
       buyBox,
       proofOfFunds,
+      smsOptIn: smsOptIn && smsPhone !== null,
+      smsPhone: smsOptIn ? smsPhone : null,
     },
   };
 }

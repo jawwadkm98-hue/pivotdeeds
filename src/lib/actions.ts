@@ -54,6 +54,8 @@ const BUYER_KEYS = [
   "buy_box",
   "proof_of_funds",
   "tcpa",
+  "sms_opt_in",
+  "sms_phone",
 ] as const;
 
 const CONTACT_KEYS = ["name", "email", "phone", "message", "consent"] as const;
@@ -157,6 +159,7 @@ export async function submitBuyer(_prev: FormState, formData: FormData): Promise
     `Markets: ${parsed.data.markets}`,
     `Price range: ${parsed.data.priceRange}`,
     `Buy box: ${parsed.data.buyBox}`,
+    parsed.data.smsOptIn ? `Text alerts: opted in at ${parsed.data.smsPhone}` : "Text alerts: not opted in",
   ].filter(Boolean), `/admin/buyers/${buyerId}`);
   return successState(buyerSuccess);
 }

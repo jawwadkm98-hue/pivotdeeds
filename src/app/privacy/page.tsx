@@ -29,7 +29,8 @@ export default async function PrivacyPage() {
         <li>Seller requests: name, phone, email, city, state, ZIP, asset category, timeline, and the details for that category. Real estate includes an address, property type, and condition. Metals and jewelry can include item type, weight, karat or carat, certification, quantity, a description, and optional photos.</li>
         <li>Buyer signups: name, phone, email, optional company, categories of interest, markets, property types when relevant, price range, buy box notes, and whether proof of funds is available.</li>
         <li>Contact messages: name, email, optional phone, and the message.</li>
-        <li>Consent records: whether you checked the required consent box. Seller and buyer forms include consent to calls and texts, including autodialed or prerecorded messages. The contact form is only consent to a reply about that message.</li>
+        <li>Consent records: whether you checked the required consent box. The seller form includes consent to calls and texts, including autodialed or prerecorded messages. The buyer form&apos;s required box covers email and phone calls about buyer opportunities. The contact form is only consent to a reply about that message.</li>
+        <li>Optional text alerts: if you check the separate text-alert box on the buyers form, we store the mobile number, the date and time of consent, your IP address and browser user agent, the exact consent wording and its version, and the date of any later opt-out.</li>
       </ul>
 
       <h2>Information collected automatically</h2>
@@ -56,7 +57,15 @@ export default async function PrivacyPage() {
 
       <h2>Calls and texts</h2>
       <p>
-        If you check the seller or buyer consent box, you agree that we may call and text the number you provided, including with an automatic telephone dialing system or a prerecorded or artificial voice, about your inquiry and related property services. Message and data rates may apply. Message frequency varies. Reply STOP to opt out of texts and HELP for help. Consent is not a condition of any purchase, sale, or offer. You can also opt out by emailing {contact.email}.
+        If you check the seller consent box, you agree that we may call and text the number you provided, including with an automatic telephone dialing system or a prerecorded or artificial voice, about your inquiry and related property services. Message and data rates may apply. Message frequency varies. Reply STOP to opt out of texts and HELP for help. Consent is not a condition of any purchase, sale, or offer. You can also opt out by emailing {contact.email}.
+      </p>
+
+      <h2 id="sms">Text messages (SMS)</h2>
+      <p>
+        Buyers can opt in to text alerts by checking a separate, optional box on the buyers form. We text only numbers that opted in this way. Message frequency varies, and message and data rates may apply. Reply STOP to opt out or HELP for help, or email {contact.email}. Consent is not a condition of purchase.
+      </p>
+      <p>
+        <strong>We do not sell, rent, or share mobile numbers or text-message opt-in data and consent records with third parties or affiliates for their marketing or promotional purposes.</strong> The only outside parties that may handle this information are service providers that host this website or deliver messages on our behalf, under a duty to use it only to provide that service, and authorities when the law requires it. The sharing described elsewhere in this policy does not include text-message opt-in data or consent.
       </p>
 
       <h2>Photos</h2>
