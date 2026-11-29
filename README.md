@@ -57,6 +57,7 @@ npm start
 | `ADMIN_SESSION_SECRET` | Yes, for admin | Signs the admin session cookie. Minimum 24 characters. |
 | `DATABASE_PATH` | No | SQLite file. Defaults to `data/crownwholesalers.sqlite`. On a server, use an absolute path such as `/var/lib/crownwholesalers/crownwholesalers.sqlite`. |
 | `COOKIE_SECURE` | No | `true` or `false`. Defaults to `true` when `NODE_ENV=production`. |
+| `DEALMACHINE_API_KEY` | No, for auto comps | Official DealMachine API key used by `/admin/arv` to look up recent sold comps. Address autocomplete still works without it, through Photon. |
 
 Do not commit `.env` or `.env.local`.
 
@@ -145,6 +146,7 @@ The binding name in `wrangler.jsonc` is `PHOTOS`. The app keeps working if this 
 ```bash
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put SESSION_SECRET
+npx wrangler secret put DEALMACHINE_API_KEY
 ```
 
 `ADMIN_PASSWORD` must be at least 10 characters. `SESSION_SECRET` must be at least 24 characters. Generate one with:
@@ -154,6 +156,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 Paste each value when Wrangler prompts. They are not stored in git.
+
+`DEALMACHINE_API_KEY` is optional. The admin ARV calculator can suggest addresses without it. Finding comps and filling ARV needs this Worker secret. It uses the existing DealMachine plan; each new subject uses about one property credit, and comps of that subject in the same billing cycle are deduplicated. Autocomplete itself is free on DealMachine, or falls back to Photon (OpenStreetMap) if the key is not set.
 
 ### 5. Deploy
 

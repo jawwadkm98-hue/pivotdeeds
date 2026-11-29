@@ -38,6 +38,7 @@ type WorkerEnv = {
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
   ADMIN_SESSION_SECRET?: string;
+  DEALMACHINE_API_KEY?: string;
 };
 
 let cached: Sql | null = null;
