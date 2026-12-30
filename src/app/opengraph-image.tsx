@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { brand } from "@brand";
 
-export const alt = `${brand.name} — cash for property, gold, and jewelry`;
+export const alt = `${brand.name} — cash for houses and property`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -46,7 +46,7 @@ export default function OpenGraphImage() {
           CROWN WHOLESALERS
         </div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 28, color: "#F4F0E6" }}>
-          Cash for property, gold, and jewelry
+          Cash for houses and property
         </div>
       </div>
     ),

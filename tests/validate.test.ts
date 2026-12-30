@@ -121,29 +121,14 @@ test("contact form allows a blank phone and requires a real message", () => {
   assert.equal(parseContact(form).ok, false);
 });
 
-test("metals require a description and a known item type", () => {
-  const form = new FormData();
-  form.set("asset_category", "precious_metals");
-  form.set("name", "Ada Lovelace");
-  form.set("phone", "(202) 555-0148");
-  form.set("email", "ada@example.com");
-  form.set("city", "Baltimore");
-  form.set("state", "MD");
-  form.set("zip", "21201");
-  form.set("timeline", "Within 30 days");
-  form.set("item_type", "Gold coins");
-  form.set("weight", "2 oz");
-  form.set("purity", "22k");
-  form.set("description", "Two gold coins in a flip.");
-  form.set("tcpa", "yes");
-  const parsed = parseSeller(form);
-  assert.equal(parsed.ok, true);
-  if (parsed.ok) {
-    assert.equal(parsed.data.assetCategory, "precious_metals");
-    assert.equal(parsed.data.address, null);
-  }
-  form.set("description", "short");
-  assert.equal(parseSeller(form).ok, false);
+test("seller form rejects a non-real-estate category and accepts a missing category as real estate", () => {
+  const rejected = parseSeller(sellerForm({ asset_category: "precious_metals" }));
+  assert.equal(rejected.ok, false);
+  if (!rejected.ok) assert.ok(rejected.fieldErrors.asset_category);
+
+  const implied = parseSeller(sellerForm({}, ["asset_category"]));
+  assert.equal(implied.ok, true);
+  if (implied.ok) assert.equal(implied.data.assetCategory, "real_estate");
 });
 
 test("photo rules reject the wrong type and a fourth file", () => {
@@ -160,20 +145,23 @@ test("photo rules reject the wrong type and a fourth file", () => {
   );
 });
 
-test("a buyer who only wants gold does not need property types", () => {
+test("a buyer signup without a category is stored as real estate and still needs property types", () => {
   const form = new FormData();
   form.set("name", "Grace Hopper");
   form.set("phone", "4155550199");
   form.set("email", "grace@example.com");
-  form.append("categories", "precious_metals");
   form.set("market_scope", "nationwide");
   form.set("price_range", "Any price");
-  form.set("buy_box", "US gold coins and bars only.");
+  form.set("buy_box", "Brick houses and infill lots.");
   form.set("proof_of_funds", "yes");
   form.set("tcpa", "yes");
+  const missingTypes = parseBuyer(form);
+  assert.equal(missingTypes.ok, false);
+
+  form.append("property_types", "House");
   const parsed = parseBuyer(form);
   assert.equal(parsed.ok, true);
-  if (parsed.ok) assert.match(parsed.data.categories, /Gold/);
+  if (parsed.ok) assert.match(parsed.data.categories, /Real estate/);
 });
 
 test("honeypot and too-fast traps", () => {

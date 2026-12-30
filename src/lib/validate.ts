@@ -1,10 +1,7 @@
 import {
-  CERTIFICATIONS,
   CONDITIONS,
-  JEWELRY_ITEMS,
   LISTING_STATUSES,
   LISTING_TYPES,
-  METAL_ITEMS,
   PIPELINE,
   PRICE_RANGES,
   PROPERTY_TYPES,
@@ -148,7 +145,7 @@ export function isTooFast(value: FormDataEntryValue | null, now = Date.now()): b
 
 export function parseSeller(formData: FormData): ParseResult<SellerInput> {
   const errors: FieldErrors = {};
-  const assetCategoryRaw = cleanLine(formData.get("asset_category"), 40);
+  const assetCategoryRaw = cleanLine(formData.get("asset_category"), 40) || "real_estate";
   const name = cleanLine(formData.get("name"), 80);
   const phone = formatPhone(cleanLine(formData.get("phone"), 30));
   const email = cleanLine(formData.get("email"), 160).toLowerCase();
@@ -160,7 +157,7 @@ export function parseSeller(formData: FormData): ParseResult<SellerInput> {
   const description = cleanBlock(formData.get("description"), 4000);
   const tcpa = formData.get("tcpa");
 
-  if (!isAssetCategory(assetCategoryRaw)) add(errors, "asset_category", "Choose what you want to sell.");
+  if (!isAssetCategory(assetCategoryRaw)) add(errors, "asset_category", "This form is for real estate only.");
   const assetCategory = isAssetCategory(assetCategoryRaw) ? assetCategoryRaw : null;
   requireName(errors, name);
   if (!phone) add(errors, "phone", "Enter a valid 10-digit U.S. phone number.");
@@ -210,38 +207,6 @@ export function parseSeller(formData: FormData): ParseResult<SellerInput> {
       if (!includesOption(REASONS, reasonRaw)) add(errors, "reason", "Choose a reason from the list.");
       else reason = reasonRaw;
     }
-  }
-
-  if (assetCategory === "precious_metals" || assetCategory === "jewelry" || assetCategory === "other") {
-    if (description.length < 10) {
-      add(errors, "description", "Describe the item in at least 10 characters.");
-    }
-    const quantityRaw = cleanLine(formData.get("quantity"), 40);
-    quantity = quantityRaw || null;
-  }
-
-  if (assetCategory === "precious_metals") {
-    const itemRaw = cleanLine(formData.get("item_type"), 40);
-    if (!includesOption(METAL_ITEMS, itemRaw)) add(errors, "item_type", "Choose the type of metal.");
-    else itemType = itemRaw;
-    weight = cleanLine(formData.get("weight"), 40) || null;
-    purity = cleanLine(formData.get("purity"), 40) || null;
-  }
-
-  if (assetCategory === "jewelry") {
-    const itemRaw = cleanLine(formData.get("item_type"), 40);
-    const certRaw = cleanLine(formData.get("certification"), 40);
-    if (!includesOption(JEWELRY_ITEMS, itemRaw)) add(errors, "item_type", "Choose the type of jewelry or stone.");
-    else itemType = itemRaw;
-    purity = cleanLine(formData.get("purity"), 40) || null;
-    if (certRaw) {
-      if (!includesOption(CERTIFICATIONS, certRaw)) add(errors, "certification", "Choose a certification, or leave it blank.");
-      else certification = certRaw;
-    }
-  }
-
-  if (assetCategory === "other") {
-    itemType = cleanLine(formData.get("item_type"), 80) || null;
   }
 
   if (tcpa !== "yes") {
@@ -340,9 +305,8 @@ export function parseBuyer(formData: FormData): ParseResult<BuyerInput> {
         .map((item) => cleanLine(item, 40)),
     ),
   ].filter((item) => isAssetCategory(item));
-  if (selectedCategories.length === 0) add(errors, "categories", "Choose at least one category.");
+  if (selectedCategories.length === 0) selectedCategories.push("real_estate");
 
-  const wantsRealEstate = selectedCategories.includes("real_estate");
   const types = [
     ...new Set(
       formData
@@ -351,7 +315,7 @@ export function parseBuyer(formData: FormData): ParseResult<BuyerInput> {
         .map((item) => cleanLine(item, 40)),
     ),
   ].filter((item) => includesOption(PROPERTY_TYPES, item));
-  if (wantsRealEstate && types.length === 0) {
+  if (types.length === 0) {
     add(errors, "property_types", "Choose at least one property type.");
   }
 
@@ -449,6 +413,9 @@ export type ListingInput = {
   baths: number | null;
   sqft: number | null;
   description: string | null;
+  neighborhood: string | null;
+  zip: string | null;
+  highlights: string | null;
 };
 
 export function parseListing(formData: FormData): ParseResult<ListingInput> {
@@ -460,6 +427,10 @@ export function parseListing(formData: FormData): ParseResult<ListingInput> {
   const state = cleanLine(formData.get("state"), 2).toUpperCase();
   const address = cleanLine(formData.get("address"), 160);
   const description = cleanBlock(formData.get("description"), 2000);
+  const neighborhood = cleanLine(formData.get("neighborhood"), 80);
+  const zip = cleanLine(formData.get("zip"), 10);
+  const highlights = cleanBlock(formData.get("highlights"), 2000);
+  if (zip && !/^\d{5}(?:-\d{4})?$/.test(zip)) add(errors, "zip", "Enter a 5-digit ZIP code, or leave this blank.");
   if (title.length < 2) add(errors, "title", "Enter a short title.");
   if (!includesOption(LISTING_TYPES, propertyType)) add(errors, "property_type", "Choose a property type.");
   if (!includesOption(LISTING_STATUSES, status)) add(errors, "status", "Choose a status.");
@@ -495,6 +466,9 @@ export function parseListing(formData: FormData): ParseResult<ListingInput> {
       baths,
       sqft,
       description: description || null,
+      neighborhood: neighborhood || null,
+      zip: zip || null,
+      highlights: highlights || null,
     },
   };
 }
@@ -504,6 +478,7 @@ export type InquiryInput = {
   phone: string;
   email: string;
   message: string | null;
+  proofOfFunds: "yes" | "no";
 };
 
 export function parseInquiry(formData: FormData): ParseResult<InquiryInput> {
@@ -517,8 +492,11 @@ export function parseInquiry(formData: FormData): ParseResult<InquiryInput> {
   const phone = formatPhone(phoneRaw);
   if (!phone) add(errors, "phone", "Enter a valid 10-digit U.S. phone number.");
   if (formData.get("tcpa") !== "yes") add(errors, "tcpa", "Consent to be contacted is required.");
-  if (Object.keys(errors).length || !phone) return { ok: false, fieldErrors: errors };
-  return { ok: true, data: { name, phone, email, message: message || null } };
+  const proof = cleanLine(formData.get("proof_of_funds"), 3).toLowerCase();
+  const proofOfFunds = proof === "yes" || proof === "no" ? proof : null;
+  if (!proofOfFunds) add(errors, "proof_of_funds", "Tell us whether proof of funds is available.");
+  if (Object.keys(errors).length || !phone || !proofOfFunds) return { ok: false, fieldErrors: errors };
+  return { ok: true, data: { name, phone, email, message: message || null, proofOfFunds } };
 }
 
 export function parsePipeline(formData: FormData): { status: string; notes: string } | null {

@@ -24,7 +24,7 @@ export default function SituationsPage() {
       <p className="kicker">Situations</p>
       <h1 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">When a direct sale is the simpler path.</h1>
       <p className="mt-6 leading-relaxed text-moss">
-        These are the property situations we hear most often. None of them obligates you to sell. If the asset is gold or jewelry instead, start at <Link className="underline" href="/sell/gold">precious metals</Link> or <Link className="underline" href="/sell/jewelry">diamonds and jewelry</Link>.
+        These are the property situations we hear most often. None of them obligates you to sell.
       </p>
       <ul className="mt-10 space-y-4">
         {situations.map(([title, text]) => (

@@ -62,6 +62,11 @@ export async function Footer() {
               </li>
             ))}
             <li>
+              <Link href="/deals" className="hover:underline">
+                Available deals
+              </Link>
+            </li>
+            <li>
               <Link href="/buyers" className="hover:underline">
                 Join the buyers list
               </Link>

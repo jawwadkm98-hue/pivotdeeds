@@ -41,6 +41,23 @@ export function InterestForm({ inventoryId }: { inventoryId: number }) {
       <Field label="Email" name="email" required error={state.fieldErrors.email}>
         <input name="email" type="email" autoComplete="email" defaultValue={valueOf(state, "email")} required />
       </Field>
+      <fieldset id="proof_of_funds">
+        <legend className="block text-sm font-semibold text-ink">
+          Can you show proof of funds? <span aria-hidden="true" className="text-brass">*</span>
+          <span className="sr-only"> required</span>
+        </legend>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <label className="flex gap-3 rounded-2xl border border-sand p-3 text-sm">
+            <input type="radio" className="mt-1 h-4 w-4 accent-brass" required name="proof_of_funds" value="yes" defaultChecked={valueOf(state, "proof_of_funds") === "yes"} />
+            Yes
+          </label>
+          <label className="flex gap-3 rounded-2xl border border-sand p-3 text-sm">
+            <input type="radio" className="mt-1 h-4 w-4 accent-brass" name="proof_of_funds" value="no" defaultChecked={valueOf(state, "proof_of_funds") === "no"} />
+            Not right now
+          </label>
+        </div>
+        {state.fieldErrors.proof_of_funds ? <p className="mt-2 text-sm font-medium text-danger">{state.fieldErrors.proof_of_funds}</p> : null}
+      </fieldset>
       <Field label="Message" name="message" error={state.fieldErrors.message}>
         <textarea name="message" defaultValue={valueOf(state, "message")} maxLength={2000} />
       </Field>
@@ -56,6 +73,13 @@ export function InterestForm({ inventoryId }: { inventoryId: number }) {
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Sending…" : "Send my interest"}
       </button>
+      <p className="text-sm text-moss">
+        Want first look at new deals?{" "}
+        <Link href="/buyers" className="text-brass underline underline-offset-4">
+          Join the buyers list
+        </Link>
+        .
+      </p>
     </form>
   );
 }

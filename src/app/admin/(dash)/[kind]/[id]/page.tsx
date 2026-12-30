@@ -39,6 +39,7 @@ export default async function RecordPage({
           { label: "Phone", value: text(row.phone) },
           { label: "Email", value: text(row.email) },
           { label: "Message", value: text(row.message) },
+          { label: "Proof of funds", value: text(row.proof_of_funds) },
           { label: "Received", value: row.created_at },
         ]}
       />

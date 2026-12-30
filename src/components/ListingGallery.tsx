@@ -10,7 +10,7 @@ export function ListingGallery({ names, alt }: { names: string[]; alt: string })
   const src = `/inventory/photo?name=${encodeURIComponent(names[current] ?? names[0])}`;
   return (
     <div>
-      <img src={src} alt={alt} className="h-80 w-full rounded-3xl border border-sand object-cover" />
+      <img src={src} alt={alt} className="mx-auto aspect-[4/5] w-full max-w-lg rounded-3xl border border-sand object-cover" />
       {names.length > 1 ? (
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {names.map((name, index) => (

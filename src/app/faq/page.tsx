@@ -7,7 +7,7 @@ import { getSiteContact } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: `Answers about cash offers from ${brand.name} on real estate, gold, diamonds, and jewelry, and about joining the buyers list.`,
+  description: `Answers about cash offers from ${brand.name} on real estate, and about joining the buyers list.`,
   alternates: { canonical: "/faq" },
 };
 

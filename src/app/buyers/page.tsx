@@ -5,7 +5,7 @@ import { BuyerForm } from "@/components/BuyerForm";
 
 export const metadata: Metadata = {
   title: "Cash buyers list",
-  description: `Join the ${brand.name} buyers list for real estate, precious metals, jewelry, and the categories you actually buy.`,
+  description: `Join the ${brand.name} buyers list for houses, land, and other real estate in the markets you actually buy.`,
   alternates: { canonical: "/buyers" },
   openGraph: {
     title: `Cash buyers list | ${brand.name}`,
@@ -21,7 +21,7 @@ export default function BuyersPage() {
         <p className="kicker">Cash buyers</p>
         <h1 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Get deals that fit your buy box.</h1>
         <p className="mt-4 leading-relaxed text-moss">
-          {brand.name} buys real estate, and sometimes assigns the purchase contract, and we also buy metals and jewelry. The list is how we know which category and market to call.
+          {brand.name} buys real estate, and sometimes assigns the purchase contract. The list is how we know which market and property type to call about.
         </p>
         <ul className="mt-8 space-y-4 text-sm leading-relaxed text-moss">
           <li>Tell us the states, property types, and prices you actually close on.</li>
@@ -29,7 +29,7 @@ export default function BuyersPage() {
           <li>A deal may be an assignment. Where required, we disclose that we hold an equitable interest and may not be able to convey title before you commit.</li>
           <li>Joining is free and is not a promise that a property will be offered to you.</li>
           <li>
-            <Link href="/inventory" className="underline decoration-brass underline-offset-4">
+            <Link href="/deals" className="underline decoration-brass underline-offset-4">
               See deals already posted
             </Link>
             .

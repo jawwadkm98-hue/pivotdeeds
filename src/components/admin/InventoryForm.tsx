@@ -82,6 +82,12 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
             ))}
           </select>
         </Field>
+        <Field label="Neighborhood" name="neighborhood" error={state.fieldErrors.neighborhood}>
+          <input name="neighborhood" defaultValue={listing?.neighborhood ?? ""} maxLength={80} />
+        </Field>
+        <Field label="ZIP" name="zip" error={state.fieldErrors.zip}>
+          <input name="zip" defaultValue={listing?.zip ?? ""} maxLength={10} />
+        </Field>
         <Field label="Street address" name="address" error={state.fieldErrors.address} className="sm:col-span-2">
           <AddressAutocomplete
             name="address"
@@ -115,6 +121,9 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
           <input name="sqft" inputMode="numeric" defaultValue={listing?.sqft ?? ""} />
         </Field>
       </div>
+      <Field label="Key facts" name="highlights" error={state.fieldErrors.highlights} hint="One fact per line. The public deal card shows the first three.">
+        <textarea name="highlights" defaultValue={listing?.highlights ?? ""} maxLength={2000} />
+      </Field>
       <Field label="Short description" name="description" error={state.fieldErrors.description}>
         <textarea name="description" defaultValue={listing?.description ?? ""} maxLength={2000} />
       </Field>
@@ -124,7 +133,7 @@ export function InventoryForm({ listing, photos = [] }: { listing?: Listing | nu
       </label>
       <label className="flex items-center gap-3 text-sm">
         <input type="checkbox" name="published" value="yes" defaultChecked={listing?.published === 1} className="h-5 w-5 accent-brass" />
-        Published on the public inventory page
+        Published on the public deals page
       </label>
       <input type="hidden" name="photo_order" value={visible.join("|")} />
       {removed.map((name) => (

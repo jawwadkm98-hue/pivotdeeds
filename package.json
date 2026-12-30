@@ -2,7 +2,7 @@
   "name": "crownwholesalers",
   "version": "1.0.0",
   "private": true,
-  "description": "Crown Wholesalers — nationwide cash buyers of real estate, gold, and jewelry",
+  "description": "Crown Wholesalers — nationwide cash buyers of real estate",
   "engines": {
     "node": ">=22"
   },

@@ -22,7 +22,7 @@ export default function SellRealEstatePage() {
           See <Link className="underline" href="/we-buy">what we buy</Link> and <Link className="underline" href="/situations">situations we see often</Link>. We may assign a purchase contract or resell for a profit, and we disclose that where state law requires it.
         </p>
       </div>
-      <SellerForm defaultCategory="real_estate" />
+      <SellerForm />
     </div>
   );
 }
