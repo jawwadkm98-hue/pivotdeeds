@@ -21,7 +21,7 @@ export default async function PrivacyPage() {
       <h2>Who we are</h2>
       <p>
         {brand.name} is a real estate investor and cash buyer, not a licensed real estate broker or agent. The contact email for privacy requests is{" "}
-        <a href={`mailto:${contact.email}`}>{contact.email}</a>. Service area: {brand.serviceArea}.
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>. Service area: {brand.serviceArea}
       </p>
 
       <h2>Information you give us</h2>

@@ -17,7 +17,7 @@ export default function AboutPage() {
       <p className="mt-6 text-lg leading-relaxed text-moss">
         {brand.name} buys houses, condos, townhomes, multifamily, land, commercial property, and mobile homes directly from owners. The offer is optional.
       </p>
-      <p className="mt-4 leading-relaxed text-moss">{brand.serviceArea}. If we cannot make an offer, we will say so.</p>
+      <p className="mt-4 leading-relaxed text-moss">{brand.serviceArea} If we cannot make an offer, we will say so.</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <section className="rounded-3xl bg-paper p-6">
           <h2 className="font-serif text-2xl font-medium">What we are</h2>

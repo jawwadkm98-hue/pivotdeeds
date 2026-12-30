@@ -25,7 +25,7 @@ export default function WeBuyPage() {
     <article className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
       <p className="kicker">We buy</p>
       <h1 className="mt-3 max-w-3xl font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Houses, land, and buildings.</h1>
-      <p className="mt-4 max-w-2xl leading-relaxed text-moss">{brand.serviceArea}. Send the address when you are ready to ask for an offer.</p>
+      <p className="mt-4 max-w-2xl leading-relaxed text-moss">{brand.serviceArea} Send the address when you are ready to ask for an offer.</p>
 
       <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PROPERTY_TYPES.map((type) => (

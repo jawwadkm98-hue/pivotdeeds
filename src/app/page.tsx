@@ -50,8 +50,9 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={faqSchema} />
-      <section className="hero-glow mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
+      <section className="hero-glow">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
           <CrownMark draw className="mb-5 h-16 w-16 text-[#D4A93C]" />
           <p className="kicker">Nationwide wholesaler</p>
           <h1 className="mt-4 font-serif text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink">
@@ -59,7 +60,7 @@ export default function HomePage() {
             <span className="mt-1 block italic text-brass">you are ready to sell.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-moss">
-            {brand.name} buys houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. {brand.serviceArea}.
+            {brand.name} buys houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. {brand.serviceArea}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/sell" className="btn btn-primary">
@@ -93,6 +94,7 @@ export default function HomePage() {
             <p className="mt-4 text-sm leading-relaxed text-moss">If the property is not on this list, send the address anyway.</p>
           </div>
         </aside>
+        </div>
       </section>
 
       <section className="bg-pine-deep text-ivory" aria-label="What to expect">

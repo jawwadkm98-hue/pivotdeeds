@@ -71,7 +71,7 @@ export function BuyerForm() {
       <fieldset className="market-picker mt-8" id="markets">
         <legend className="font-serif text-2xl">Markets</legend>
         <p className="mt-2 text-sm leading-relaxed text-moss">
-          Choose nationwide, or pick states. If you choose nationwide, individual states are ignored. {brand.serviceArea}.
+          Choose nationwide, or pick states. If you choose nationwide, individual states are ignored. {brand.serviceArea}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="flex gap-3 rounded-2xl border border-sand bg-cream p-3 text-sm">
