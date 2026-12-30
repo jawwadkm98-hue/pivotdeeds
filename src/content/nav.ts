@@ -1,7 +1,7 @@
 export const primaryNav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/we-buy", label: "We buy" },
-  { href: "/inventory", label: "Inventory" },
+  { href: "/deals", label: "Deals" },
   { href: "/sell", label: "Sell" },
   { href: "/situations", label: "Situations" },
   { href: "/buyers", label: "Buyers" },
@@ -10,9 +10,7 @@ export const primaryNav = [
 
 export const sellLinks = [
   { href: "/sell/real-estate", label: "Sell real estate" },
-  { href: "/sell/gold", label: "Sell gold & precious metals" },
-  { href: "/sell/jewelry", label: "Sell diamonds & jewelry" },
-  { href: "/sell", label: "Sell another asset" },
+  { href: "/sell", label: "Get a cash offer" },
 ] as const;
 
 export const companyLinks = [
@@ -26,6 +24,6 @@ export const companyLinks = [
 
 export function navIsActive(pathname: string, href: string): boolean {
   if (href === "/sell") return pathname === "/sell" || pathname.startsWith("/sell/");
-  if (href === "/inventory") return pathname === "/inventory" || pathname.startsWith("/inventory/");
+  if (href === "/deals") return pathname === "/deals" || pathname.startsWith("/deals/");
   return pathname === href;
 }

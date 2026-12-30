@@ -26,8 +26,8 @@ export default async function PrivacyPage() {
 
       <h2>Information you give us</h2>
       <ul>
-        <li>Seller requests: name, phone, email, city, state, ZIP, asset category, timeline, and the details for that category. Real estate includes an address, property type, and condition. Metals and jewelry can include item type, weight, karat or carat, certification, quantity, a description, and optional photos.</li>
-        <li>Buyer signups: name, phone, email, optional company, categories of interest, markets, property types when relevant, price range, buy box notes, and whether proof of funds is available.</li>
+        <li>Seller requests: name, phone, email, city, state, ZIP, timeline, property address, property type, condition, optional reason, optional asking price, optional description, and optional photos.</li>
+        <li>Buyer signups: name, phone, email, optional company, markets, property types, price range, buy box notes, and whether proof of funds is available.</li>
         <li>Contact messages: name, email, optional phone, and the message.</li>
         <li>Consent records: whether you checked the required consent box. The seller form includes consent to calls and texts, including autodialed or prerecorded messages. The buyer form&apos;s required box covers email and phone calls about buyer opportunities. The contact form is only consent to a reply about that message.</li>
         <li>Optional text alerts: if you check the separate text-alert box on the buyers form, we store the mobile number, the date and time of consent, your IP address and browser user agent, the exact consent wording and its version, and the date of any later opt-out.</li>

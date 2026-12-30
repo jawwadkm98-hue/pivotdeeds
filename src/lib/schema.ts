@@ -96,7 +96,10 @@ CREATE TABLE IF NOT EXISTS inventory (
   baths REAL,
   sqft INTEGER,
   description TEXT,
-  photo_names TEXT
+  photo_names TEXT,
+  neighborhood TEXT,
+  zip TEXT,
+  highlights TEXT
 );
 
 CREATE TABLE IF NOT EXISTS inventory_inquiries (
@@ -111,7 +114,8 @@ CREATE TABLE IF NOT EXISTS inventory_inquiries (
   notes TEXT,
   tcpa_consent INTEGER NOT NULL,
   ip TEXT,
-  user_agent TEXT
+  user_agent TEXT,
+  proof_of_funds TEXT
 );
 
 CREATE TABLE IF NOT EXISTS library_files (
@@ -176,4 +180,9 @@ export const COLUMN_PATCHES = [
   "ALTER TABLE buyer_signups ADD COLUMN sms_consent_version TEXT",
   "ALTER TABLE buyer_signups ADD COLUMN sms_opt_out_at TEXT",
   "CREATE INDEX IF NOT EXISTS idx_buyer_sms ON buyer_signups (sms_opt_in, sms_opt_out_at)",
+  // 0006_deals.sql: public deal cards show neighborhood, ZIP, and highlights.
+  "ALTER TABLE inventory ADD COLUMN neighborhood TEXT",
+  "ALTER TABLE inventory ADD COLUMN zip TEXT",
+  "ALTER TABLE inventory ADD COLUMN highlights TEXT",
+  "ALTER TABLE inventory_inquiries ADD COLUMN proof_of_funds TEXT",
 ];

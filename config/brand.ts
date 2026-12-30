@@ -14,7 +14,7 @@ export const brand = {
   name: "Crown Wholesalers",
   domain: "crownwholesalers.com",
   siteUrl: "https://crownwholesalers.com",
-  tagline: "Cash for property, gold, and fine jewelry.",
+  tagline: "Cash for houses, land, and commercial property.",
   email: "jawwad@wmbre.com",
   // TODO: Replace this placeholder with the real Crown Wholesalers phone number.
   phone: "(000) 000-0000",

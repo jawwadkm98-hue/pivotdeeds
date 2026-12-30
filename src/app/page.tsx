@@ -5,26 +5,36 @@ import { Container } from "@/components/Container";
 import { CrownMark } from "@/components/CrownMark";
 import { JsonLd } from "@/components/JsonLd";
 import { faq } from "@/content/faq";
-import { sellLinks } from "@/content/nav";
+import { PROPERTY_TYPES } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: { absolute: `${brand.name} | Cash for property, gold, and jewelry` },
-  description: `Get a no-obligation cash offer from ${brand.name} on real estate, gold, diamonds, jewelry, or another high-value asset anywhere in the U.S.`,
+  title: { absolute: `${brand.name} | Cash for houses and property` },
+  description: `Get a no-obligation cash offer from ${brand.name} on a house, condo, townhome, multifamily, land, commercial property, or mobile home anywhere in the U.S.`,
   alternates: { canonical: "/" },
 };
 
 const facts = [
-  ["All 50 states", "Real estate and high-value assets, including Washington, D.C."],
+  ["All 50 states", "Houses, land, and buildings, including Washington, D.C."],
   ["As-is property", "No repairs required to ask for an offer on a building or lot."],
-  ["Metals and stones", "Gold, silver, platinum, diamonds, and jewelry."],
+  ["Any condition", "Vacant, tenant-occupied, inherited, or in need of work."],
   ["No obligation", "Decline any offer. Asking does not lock you in."],
 ];
 
 const steps = [
-  ["Tell us the category", "Real estate, precious metals, jewelry, or something else. The form asks only for that category."],
+  ["Tell us about the property", "Send the address, property type, and condition. Photos are optional."],
   ["Review a cash offer", "We look at what you sent and reply with a number you can accept or turn down."],
-  ["Close if you want to", "Property closes with a title company. Metals and jewelry follow the dealer rules where the deal happens."],
+  ["Close if you want to", "A property sale closes with a title company on a date you can plan around."],
 ];
+
+const propertyLabels: Record<string, string> = {
+  House: "Houses",
+  Condo: "Condos",
+  Townhome: "Townhomes",
+  Multifamily: "Multifamily",
+  "Land / lot": "Land",
+  Commercial: "Commercial",
+  "Mobile home": "Mobile homes",
+};
 
 export default function HomePage() {
   const faqSchema = {
@@ -45,11 +55,11 @@ export default function HomePage() {
           <CrownMark draw className="mb-5 h-16 w-16 text-[#D4A93C]" />
           <p className="kicker">Nationwide wholesaler</p>
           <h1 className="mt-4 font-serif text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink">
-            Cash for what
+            Cash for the property
             <span className="mt-1 block italic text-brass">you are ready to sell.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-moss">
-            {brand.name} buys houses, land, and commercial property, and we buy gold, diamonds, jewelry, and other high-value assets. {brand.serviceArea}.
+            {brand.name} buys houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. {brand.serviceArea}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/sell" className="btn btn-primary">
@@ -60,19 +70,19 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-moss">
-            No obligation to accept an offer. For real estate we are investors, not agents, and we do not represent sellers.
+            No obligation to accept an offer. We are investors, not agents, and we do not represent sellers.
           </p>
         </div>
-        <aside className="relative" aria-label="What an offer covers">
+        <aside className="relative" aria-label="What we buy">
           <div className="absolute -left-4 top-8 hidden h-[86%] w-full rounded-[2rem] bg-pine/10 lg:block" aria-hidden="true" />
           <div className="lift relative rounded-[2rem] border border-sand bg-paper p-6 shadow-[0_24px_60px_-36px_rgba(212,169,60,0.25)] sm:p-8">
-            <p className="kicker">One desk</p>
+            <p className="kicker">Real estate</p>
             <h2 className="mt-2 font-serif text-3xl font-medium tracking-[-0.03em]">What we buy</h2>
             <ul className="mt-6 space-y-3 text-sm">
-              {sellLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="lift flex items-center justify-between rounded-2xl border border-sand px-4 py-3 font-semibold">
-                    {link.label}
+              {PROPERTY_TYPES.filter((type) => type !== "Other").map((type) => (
+                <li key={type}>
+                  <Link href="/we-buy" className="lift flex items-center justify-between rounded-2xl border border-sand px-4 py-3 font-semibold">
+                    {propertyLabels[type] ?? type}
                     <span aria-hidden="true" className="text-brass">
                       →
                     </span>
@@ -80,7 +90,7 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm leading-relaxed text-moss">A category can be added later without rebuilding the offer form.</p>
+            <p className="mt-4 text-sm leading-relaxed text-moss">If the property is not on this list, send the address anyway.</p>
           </div>
         </aside>
       </section>
@@ -93,6 +103,24 @@ export default function HomePage() {
               <p className="mt-2 text-sm leading-relaxed">{text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="reveal mx-auto w-full max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20" aria-label="Available deals">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] border border-brass/50 bg-paper p-6 sm:flex-row sm:items-center sm:p-10">
+          <div>
+            <p className="kicker">Deals</p>
+            <h2 className="mt-3 max-w-xl font-serif text-3xl font-medium tracking-[-0.03em] sm:text-4xl">Off-market deals available now.</h2>
+            <p className="mt-3 max-w-xl text-moss">Rent-ready rentals and flip opportunities, with price, key facts, and photos. Tell us you&apos;re interested.</p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto">
+            <Link href="/deals" className="btn btn-primary">
+              See available deals
+            </Link>
+            <Link href="/buyers" className="btn btn-secondary">
+              Join the buyers list
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -137,23 +165,6 @@ export default function HomePage() {
             </Link>
           </div>
         </Container>
-      </section>
-
-      <section className="px-5 py-16 sm:px-8">
-        <div className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2">
-          <Link href="/sell/gold" className="lift rounded-[2rem] bg-pine p-8 text-ivory sm:p-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-bright">Precious metals</p>
-            <h2 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em]">Gold, silver, and platinum</h2>
-            <p className="mt-4 max-w-md leading-relaxed">Coins, bars, scrap, and bullion. Tell us the weight and purity if you know them.</p>
-            <span className="btn btn-inverse mt-8">Sell gold and metals</span>
-          </Link>
-          <Link href="/sell/jewelry" className="lift rounded-[2rem] border border-sand bg-paper p-8 sm:p-10">
-            <p className="kicker">Diamonds and jewelry</p>
-            <h2 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em]">Stones, watches, and pieces</h2>
-            <p className="mt-4 max-w-md leading-relaxed text-moss">Loose diamonds, finished jewelry, and watches. A GIA report helps. It is not required to ask.</p>
-            <span className="btn btn-primary mt-8">Sell diamonds and jewelry</span>
-          </Link>
-        </div>
       </section>
 
       <section className="reveal bg-paper py-16 sm:py-20">

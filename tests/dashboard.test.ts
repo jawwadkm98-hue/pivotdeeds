@@ -45,13 +45,16 @@ test("dashboard tables, settings, and unpublished inventory", async () => {
         baths: 2,
         sqft: 1200,
         description: "Hidden until published",
+        neighborhood: "East Baltimore",
+        zip: "21205",
+        highlights: "Needs work",
       },
       null,
     );
     assert.equal(await countPublished(), 0);
     assert.equal((await searchPublished({ state: "MD", type: "House", min: null, max: null })).length, 0);
 
-    const inquiryId = await insertInquiry(id, { name: "Buyer", phone: "(202) 555-0199", email: "buyer@example.com", message: "Interested" }, { ip: "203.0.113.8", userAgent: "test" });
+    const inquiryId = await insertInquiry(id, { name: "Buyer", phone: "(202) 555-0199", email: "buyer@example.com", message: "Interested", proofOfFunds: "yes" }, { ip: "203.0.113.8", userAgent: "test" });
     await updateInquiry(inquiryId, "contacted", "Called once");
 
     const form = new FormData();

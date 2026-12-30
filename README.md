@@ -1,8 +1,8 @@
 # Crown Wholesalers
 
-Nationwide cash-buyer website for [crownwholesalers.com](https://crownwholesalers.com). Crown Wholesalers buys real estate and high-value assets such as gold, diamonds, and jewelry. Sellers request a no-obligation cash offer. Buyers join the list by category. Leads, including optional photos, are stored on the server. There is a password-protected admin page with CSV export.
+Nationwide cash-buyer website for [crownwholesalers.com](https://crownwholesalers.com). Crown Wholesalers buys real estate: houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. Sellers request a no-obligation cash offer. Buyers join the list by market and property type. Leads, including optional photos, are stored on the server. There is a password-protected admin page with CSV export.
 
-For real estate, Crown Wholesalers is an investor, not a licensed broker or agent. The site says that a contract may be assigned or the property resold, and that Crown Wholesalers is not a foreclosure consultant. Precious-metal and jewelry purchases follow applicable dealer laws and may require a government ID at the transaction. The site does not claim any license.
+Crown Wholesalers is an investor, not a licensed broker or agent. The site says that a contract may be assigned or the property resold, and that Crown Wholesalers is not a foreclosure consultant. The site does not claim any license.
 
 ## Brand settings
 
@@ -63,11 +63,9 @@ Do not commit `.env` or `.env.local`.
 
 ## What the forms do
 
-Seller fields start with an asset category: real estate, gold and precious metals, diamonds and jewelry, or other. Every request asks for name, phone, email, city, state, ZIP, and timeline. Real estate also asks for the address, property type, condition, and an optional reason. Metals and jewelry ask for item type, and optionally weight, karat or carat, certification (for example GIA), quantity, a description, and up to three photos stored on the server. Other assets require a description. Asking price is optional.
+Seller fields ask for name, phone, email, city, state, ZIP, property address, property type, condition, timeline, and optional reason, asking price, description, and up to three photos stored on the server. The form is real estate only. Older stored submissions in other categories still appear in admin.
 
-Buyer fields: name, phone, email, optional company, category interests, markets (nationwide or specific states), property types when real estate is selected, price range, buy box notes, and whether proof of funds is available.
-
-Add a future category in `src/lib/constants.ts` (`ASSET_CATEGORIES`) and teach `parseSeller` which fields it requires.
+Buyer fields: name, phone, email, optional company, markets (nationwide or specific states), property types, price range, buy box notes, and whether proof of funds is available.
 
 Both require a consent checkbox that starts **unchecked**. The consent covers calls and texts, including autodialed or prerecorded messages, message and data rates, reply STOP to opt out, and that consent is not a condition of any purchase. The server rejects the submission if the box was not checked.
 
@@ -218,8 +216,8 @@ After the code is uploaded, apply `migrations/0002_dashboard.sql` to the existin
 
 - `config/brand.ts` — name, default phone, default email, service area, social links
 - `wrangler.jsonc` — Worker name, D1 `DB`, R2 `PHOTOS`, email `NOTIFY_EMAIL`
-- `migrations/0001_init.sql`, `migrations/0002_dashboard.sql`, `migrations/0003_arv.sql`, and `migrations/0004_password.sql` — D1 schema. Apply `0004_password.sql` to database `3578b4f9-c5f7-43cb-aa68-b184783f9040` before using the in-dashboard change-password form.
+- `migrations/0001_init.sql`, `migrations/0002_dashboard.sql`, `migrations/0003_arv.sql`, `migrations/0004_password.sql`, `migrations/0005_sms_optin.sql`, and `migrations/0006_deals.sql` — D1 schema. Apply `0004_password.sql` to database `3578b4f9-c5f7-43cb-aa68-b184783f9040` before using the in-dashboard change-password form. The Worker also adds missing columns on the first request.
 - `src/lib/db.ts` — D1 on Cloudflare, local SQLite everywhere else
 - `src/lib/actions.ts` — public form actions
 
-Pages: Home, How it works, Sell, Sell real estate, Sell gold and precious metals, Sell diamonds and jewelry, We buy, Inventory, Situations, Cash buyers, About, FAQ, Contact, Privacy Policy, Terms of Use, and `/admin`.
+Pages: Home, How it works, Sell, Sell real estate, We buy, Deals, Situations, Cash buyers, About, FAQ, Contact, Privacy Policy, Terms of Use, and `/admin`. `/sell/gold` and `/sell/jewelry` redirect to the real estate offer page. `/inventory` redirects to `/deals`.

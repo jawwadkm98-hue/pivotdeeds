@@ -28,6 +28,9 @@ export type Listing = {
   sqft: number | null;
   description: string | null;
   photo_names: string | null;
+  neighborhood: string | null;
+  zip: string | null;
+  highlights: string | null;
 };
 
 export type Inquiry = {
@@ -46,6 +49,7 @@ export type Inquiry = {
   listing_title?: string | null;
   listing_city?: string | null;
   listing_state?: string | null;
+  proof_of_funds?: string | null;
 };
 
 export type LibraryFile = {
@@ -71,6 +75,7 @@ const INQUIRY_HEADERS = [
   "tcpa_consent",
   "ip",
   "user_agent",
+  "proof_of_funds",
 ] as const;
 
 function nowIso(): string {
@@ -79,6 +84,18 @@ function nowIso(): string {
 
 export function photoList(names: string | null | undefined): string[] {
   return (names ?? "").split("; ").map((name) => name.trim()).filter(Boolean);
+}
+
+export function highlightList(highlights: string | null | undefined): string[] {
+  return (highlights ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+export function listingPlace(listing: Pick<Listing, "neighborhood" | "city" | "state" | "zip">): string {
+  const cityLine = [listing.city, listing.state, listing.zip].filter(Boolean).join(" ");
+  return [listing.neighborhood, cityLine].filter(Boolean).join(" · ");
 }
 
 export function listingPhotoName(id: number, ext: string, index: number): string {
@@ -155,8 +172,9 @@ export async function saveListing(input: ListingInput, id: number | null): Promi
     const result = await sql.run(
       `INSERT INTO inventory (
         created_at, updated_at, title, property_type, status, published, city, state, address, show_address,
-        asking_price, arv, estimated_repairs, beds, baths, sqft, description, photo_names
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+        asking_price, arv, estimated_repairs, beds, baths, sqft, description, photo_names,
+        neighborhood, zip, highlights
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
       [
         now,
         now,
@@ -175,6 +193,9 @@ export async function saveListing(input: ListingInput, id: number | null): Promi
         input.baths,
         input.sqft,
         input.description,
+        input.neighborhood,
+        input.zip,
+        input.highlights,
       ],
     );
     return Number(result.lastInsertRowid);
@@ -182,7 +203,8 @@ export async function saveListing(input: ListingInput, id: number | null): Promi
   await sql.run(
     `UPDATE inventory SET
       updated_at = ?, title = ?, property_type = ?, status = ?, published = ?, city = ?, state = ?, address = ?,
-      show_address = ?, asking_price = ?, arv = ?, estimated_repairs = ?, beds = ?, baths = ?, sqft = ?, description = ?
+      show_address = ?, asking_price = ?, arv = ?, estimated_repairs = ?, beds = ?, baths = ?, sqft = ?, description = ?,
+      neighborhood = ?, zip = ?, highlights = ?
      WHERE id = ?`,
     [
       now,
@@ -201,6 +223,9 @@ export async function saveListing(input: ListingInput, id: number | null): Promi
       input.baths,
       input.sqft,
       input.description,
+      input.neighborhood,
+      input.zip,
+      input.highlights,
       id,
     ],
   );
@@ -226,9 +251,9 @@ export async function insertInquiry(inventoryId: number, input: InquiryInput, me
   const sql = await getSql();
   const result = await sql.run(
     `INSERT INTO inventory_inquiries (
-      created_at, inventory_id, name, phone, email, message, status, notes, tcpa_consent, ip, user_agent
-    ) VALUES (?, ?, ?, ?, ?, ?, 'new', NULL, 1, ?, ?)`,
-    [nowIso(), inventoryId, input.name, input.phone, input.email, input.message, meta.ip, meta.userAgent],
+      created_at, inventory_id, name, phone, email, message, status, notes, tcpa_consent, ip, user_agent, proof_of_funds
+    ) VALUES (?, ?, ?, ?, ?, ?, 'new', NULL, 1, ?, ?, ?)`,
+    [nowIso(), inventoryId, input.name, input.phone, input.email, input.message, meta.ip, meta.userAgent, input.proofOfFunds],
   );
   return Number(result.lastInsertRowid);
 }

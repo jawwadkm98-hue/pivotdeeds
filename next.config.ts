@@ -12,6 +12,14 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["better-sqlite3"],
+  async redirects() {
+    return [
+      { source: "/sell/gold", destination: "/sell/real-estate", permanent: true },
+      { source: "/sell/jewelry", destination: "/sell/real-estate", permanent: true },
+      { source: "/inventory", destination: "/deals", permanent: true },
+      { source: "/inventory/:id(\\d+)", destination: "/deals/:id", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

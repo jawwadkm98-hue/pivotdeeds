@@ -12,7 +12,7 @@ import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
-const description = `${brand.name} is a nationwide cash buyer of real estate, gold, diamonds, jewelry, and other high-value assets. Request a no-obligation offer or join the buyers list.`;
+const description = `${brand.name} is a nationwide cash buyer of real estate. Request a no-obligation offer on a house, condo, townhome, multifamily, land, commercial property, or mobile home, or join the buyers list.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),

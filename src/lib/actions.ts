@@ -199,7 +199,7 @@ export async function submitInquiry(inventoryId: number, _prev: FormState, formD
   if (!listing) return errorState("That listing is no longer available.", {}, {});
   const meta = await requestMeta();
   if (await trapped(formData, meta.ip)) return successState(inquirySuccess);
-  const values = formValues(formData, ["name", "phone", "email", "message", "tcpa"] as const);
+  const values = formValues(formData, ["name", "phone", "email", "message", "tcpa", "proof_of_funds"] as const);
   const parsed = parseInquiry(formData);
   if (!parsed.ok) return errorState("Please fix the highlighted fields.", parsed.fieldErrors, values);
   if (!(await consumeRate(meta.ip, "lead", LEAD_LIMIT, LEAD_WINDOW_MS))) {
@@ -214,6 +214,7 @@ export async function submitInquiry(inventoryId: number, _prev: FormState, formD
       `Phone: ${parsed.data.phone}`,
       `Email: ${parsed.data.email}`,
       parsed.data.message ? `Message: ${parsed.data.message}` : "",
+      `Proof of funds: ${parsed.data.proofOfFunds}`,
     ].filter(Boolean), `/admin/inquiries/${id}`);
   } catch (error) {
     console.error("inquiry insert failed", error instanceof Error ? error.message : "unknown");

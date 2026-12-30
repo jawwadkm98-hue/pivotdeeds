@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@brand";
 import { SellerForm } from "@/components/SellerForm";
-import { sellLinks } from "@/content/nav";
 
 export const metadata: Metadata = {
   title: "Get a cash offer",
-  description: `Request a no-obligation cash offer from ${brand.name} on real estate, gold, diamonds, jewelry, or another high-value asset.`,
+  description: `Request a no-obligation cash offer from ${brand.name} on a house, condo, townhome, multifamily, land, commercial property, or mobile home.`,
   alternates: { canonical: "/sell" },
 };
 
@@ -17,16 +16,19 @@ export default function SellPage() {
         <p className="kicker">Sell</p>
         <h1 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Request a no-obligation cash offer.</h1>
         <p className="mt-4 leading-relaxed text-moss">
-          Choose a category and send the details. {brand.serviceArea}. The same form covers real estate, precious metals, jewelry, and other assets we may add later.
+          Send the property details. {brand.serviceArea}. Houses, condos, townhomes, multifamily, land, commercial property, and mobile homes.
         </p>
         <ul className="mt-6 space-y-2 text-sm font-semibold">
-          {sellLinks.slice(0, 3).map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="underline decoration-brass underline-offset-4">
-                {link.label}
-              </Link>
-            </li>
-          ))}
+          <li>
+            <Link href="/we-buy" className="underline decoration-brass underline-offset-4">
+              See what we buy
+            </Link>
+          </li>
+          <li>
+            <Link href="/situations" className="underline decoration-brass underline-offset-4">
+              Situations we see often
+            </Link>
+          </li>
         </ul>
       </div>
       <SellerForm />
