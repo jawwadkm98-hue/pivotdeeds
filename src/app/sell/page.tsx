@@ -16,7 +16,7 @@ export default function SellPage() {
         <p className="kicker">Sell</p>
         <h1 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Request a no-obligation cash offer.</h1>
         <p className="mt-4 leading-relaxed text-moss">
-          Send the property details. {brand.serviceArea}. Houses, condos, townhomes, multifamily, land, commercial property, and mobile homes.
+          Send the property details. {brand.serviceArea} Houses, condos, townhomes, multifamily, land, commercial property, and mobile homes.
         </p>
         <ul className="mt-6 space-y-2 text-sm font-semibold">
           <li>

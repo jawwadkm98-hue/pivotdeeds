@@ -19,7 +19,7 @@ export default async function TermsPage() {
 
       <h2>Who we are</h2>
       <p>
-        {brand.name} is a cash buyer of real estate. We are not a licensed real estate broker or agent, and we do not represent sellers or buyers as their agent. We do not claim any professional license on this website. Contact: <a href={`mailto:${contact.email}`}>{contact.email}</a>. Service area: {brand.serviceArea}.
+        {brand.name} is a cash buyer of real estate. We are not a licensed real estate broker or agent, and we do not represent sellers or buyers as their agent. We do not claim any professional license on this website. Contact: <a href={`mailto:${contact.email}`}>{contact.email}</a>. Service area: {brand.serviceArea}
       </p>
 
       <h2>No obligation</h2>

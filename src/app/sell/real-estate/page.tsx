@@ -16,7 +16,7 @@ export default function SellRealEstatePage() {
         <p className="kicker">Sell real estate</p>
         <h1 className="mt-3 font-serif text-4xl font-medium tracking-[-0.03em] sm:text-5xl">A cash offer on the property, as-is.</h1>
         <p className="mt-4 leading-relaxed text-moss">
-          Houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. {brand.serviceArea}. Inherited, vacant, distressed, and pre-foreclosure situations are welcome. We are not a foreclosure consultant.
+          Houses, condos, townhomes, multifamily, land, commercial property, and mobile homes. {brand.serviceArea} Inherited, vacant, distressed, and pre-foreclosure situations are welcome. We are not a foreclosure consultant.
         </p>
         <p className="mt-4 text-sm leading-relaxed text-moss">
           See <Link className="underline" href="/we-buy">what we buy</Link> and <Link className="underline" href="/situations">situations we see often</Link>. We may assign a purchase contract or resell for a profit, and we disclose that where state law requires it.

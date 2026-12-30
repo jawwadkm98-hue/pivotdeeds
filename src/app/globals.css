@@ -269,6 +269,28 @@ textarea.control {
   pointer-events: auto;
 }
 
+.hero-glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+}
+
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8% auto;
+  height: 92%;
+  background: radial-gradient(ellipse 70% 80% at 18% 28%, rgba(212, 169, 60, 0.22), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-glow > * {
+  position: relative;
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .menu-panel {
     transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
@@ -319,19 +341,8 @@ textarea.control {
     animation-delay: 1.05s;
   }
 
-  .hero-glow {
-    position: relative;
-  }
-
   .hero-glow::before {
-    content: "";
-    position: absolute;
-    inset: -8% 6% auto;
-    height: 78%;
-    background: radial-gradient(ellipse at 22% 35%, rgba(212, 169, 60, 0.2), transparent 64%);
     animation: hero-drift 16s ease-in-out infinite alternate;
-    pointer-events: none;
-    z-index: -1;
   }
 
   .page-enter {

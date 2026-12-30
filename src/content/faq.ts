@@ -23,7 +23,7 @@ export const faq = [
   },
   {
     question: "What areas do you cover?",
-    answer: `${brand.serviceArea}. Send the address and we will tell you whether we can make an offer.`,
+    answer: `${brand.serviceArea} Send the address and we will tell you whether we can make an offer.`,
   },
   {
     question: "Are you a real estate agent or broker?",
